@@ -3,6 +3,9 @@ const cron = require("node-cron");
 const {
   runRepaymentJob,
 } = require("./repayment.job");
+const {
+  runEngagementReminderJob,
+} = require("./EngagementReminderJob");
 
 // =========================================================
 // REPAYMENT JOB
@@ -23,7 +26,17 @@ const startScheduler = () => {
   cron.schedule(
     "0 * * * *",
     async () => {
-      await runRepaymentJob();
+      try {
+        await runRepaymentJob();
+      } catch (error) {
+        console.error("REPAYMENT SCHEDULER ERROR:", error);
+      }
+
+      try {
+        await runEngagementReminderJob();
+      } catch (error) {
+        console.error("ENGAGEMENT REMINDER SCHEDULER ERROR:", error);
+      }
     },
     {
       timezone:

@@ -10,6 +10,7 @@ const DisbursementRepository = require(
 const LoanRepository = require(
   "../repositories/LoanRepository"
 );
+const LoanProduct = require("../model/LoanProduct");
 
 // =========================================================
 // ROUND MONEY
@@ -169,6 +170,25 @@ const createRepaymentSchedule = async (disbursementId) => {
 
   if (existing) {
     return linkScheduleToLoan(loan, existing);
+  }
+
+  const loanProduct = await LoanProduct.findById(loan.loanProduct)
+    .select("lateFee lateFeeType");
+
+  if (!loanProduct) {
+    throw new Error("Loan product was not found for the overdue fee snapshot");
+  }
+
+  const lateFee = Number(loanProduct.lateFee || 0);
+  const lateFeeType = loanProduct.lateFeeType || "fixed";
+
+  if (
+    !Number.isFinite(lateFee) ||
+    lateFee < 0 ||
+    !["fixed", "percentage"].includes(lateFeeType) ||
+    (lateFeeType === "percentage" && lateFee > 100)
+  ) {
+    throw new Error("Invalid late-fee configuration on the loan product");
   }
 
   // -------------------------------------------------------
@@ -430,6 +450,9 @@ const createRepaymentSchedule = async (disbursementId) => {
         principalAmount: principal,
         totalInterest,
         totalFees,
+        lateFee,
+        lateFeeType,
+        lateFeeConfigSnapshot: true,
         totalRepaymentAmount,
         amountPaid: 0,
         amountOutstanding: totalRepaymentAmount,

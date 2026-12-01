@@ -187,6 +187,12 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
+    lastEngagementReminderAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
     lastLoginAt: {
       type: Date,
       default: null,

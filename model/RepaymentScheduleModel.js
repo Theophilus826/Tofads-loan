@@ -37,6 +37,17 @@ const installmentSchema = new mongoose.Schema(
       min: 0,
     },
 
+    lateFeeAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    lateFeeAppliedAt: {
+      type: Date,
+      default: null,
+    },
+
     totalAmount: {
       type: Number,
       required: true,
@@ -169,6 +180,23 @@ const repaymentScheduleSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
+    },
+
+    lateFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    lateFeeType: {
+      type: String,
+      enum: ["fixed", "percentage"],
+      default: "fixed",
+    },
+
+    lateFeeConfigSnapshot: {
+      type: Boolean,
+      default: false,
     },
 
     totalRepaymentAmount: {

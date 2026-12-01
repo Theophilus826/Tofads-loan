@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const AppActivity = require("../model/AppActivity");
+const User = require("../model/UserModel");
 
 const STALE_AFTER_MS = 30 * 60 * 1000;
 const MAX_PAGE_SIZE = 100;
@@ -8,7 +9,11 @@ const heartbeat = async (req, res) => {
   try {
     const userId = req.user?.id || req.user?._id;
 
-    const { installationId, appVersion } = req.body || {};
+    const {
+      installationId,
+      appVersion,
+      platform = "android",
+    } = req.body || {};
 
     if (!mongoose.isValidObjectId(userId)) {
       return res.status(401).json({
@@ -24,6 +29,12 @@ const heartbeat = async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Valid installationId is required",
+      });
+    }
+
+    if (!["android", "ios"].includes(platform)) {
+      return res.status(400).json({
+        message: "Unsupported platform",
       });
     }
 
@@ -44,7 +55,7 @@ const heartbeat = async (req, res) => {
     const update = {
       $set: {
         lastSeenAt: now,
-        platform: "android",
+        platform,
       },
       $setOnInsert: {
         firstSeenAt: now,
@@ -86,7 +97,7 @@ const heartbeat = async (req, res) => {
         {
           $set: {
             lastSeenAt: now,
-            platform: "android",
+            platform,
             ...(appVersion !== undefined
               ? { appVersion: appVersion.trim() }
               : {}),
@@ -104,6 +115,11 @@ const heartbeat = async (req, res) => {
         message: "Unable to record app activity",
       });
     }
+
+    await User.updateOne(
+      { _id: userId },
+      { $max: { lastActive: now } },
+    );
 
     return res.status(200).json({
       success: true,

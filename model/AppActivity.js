@@ -37,7 +37,7 @@ const appActivitySchema = new mongoose.Schema(
 
     platform: {
       type: String,
-      enum: ["android"],
+      enum: ["android", "ios"],
       default: "android",
     },
   },
