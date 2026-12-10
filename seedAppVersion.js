@@ -19,7 +19,7 @@ async function seedAppVersion() {
     console.log("Connected to MongoDB");
 
     const version = {
-      version: "1.0.08",
+      version: "1.0.09",
       versionCode: 1,
       changelog: "Initial release",
       apkUrl:

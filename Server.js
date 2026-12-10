@@ -52,6 +52,7 @@ const autoDebitRoutes = require("./routes/AutoDebitRoutes");
 const OnboardingRoutes = require("./routes/onboarding");
 const AdminRepaymentControllerRoute = require("./routes/AdminRepaymentControllerRoute");
 const appActivityRoutes = require("./routes/AppActivityRoute"); 
+const chatRoutes = require("./routes/ChatRoute");
 
 
 // ==========================
@@ -359,6 +360,12 @@ const startServer = async () => {
     // ==========================
 
     app.use("/api/notifications", NotificationRoutes);
+
+    // ==========================
+    // CUSTOMER / ADMIN CHAT
+    // ==========================
+
+    app.use("/api/chat", chatRoutes);
 
     // ==========================
     // ERROR HANDLER
