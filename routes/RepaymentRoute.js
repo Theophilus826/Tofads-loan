@@ -19,8 +19,50 @@ const {
   "../controllers/RepaymentController"
 );
 
+const {
+  issueCredential,
+  revokeCredential,
+  refreshRepaymentData,
+} = require(
+  "../controllers/FloatingReminderController"
+);
+
+const {
+  activeUser,
+} = require(
+  "../middleware/AuthMiddleware"
+);
+
+const { rateLimit } = require("express-rate-limit");
+
 const router = express.Router();
 
+const reminderRefreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post(
+  "/reminder-refresh/credential",
+  protect,
+  activeUser,
+  issueCredential
+);
+
+router.delete(
+  "/reminder-refresh/credential",
+  protect,
+  activeUser,
+  revokeCredential
+);
+
+router.get(
+  "/reminder-refresh",
+  reminderRefreshLimiter,
+  refreshRepaymentData
+);
 
 // =========================================================
 // REPAYMENT SCHEDULE

@@ -150,6 +150,46 @@ const findByUser = async (
     });
 };
 
+const findFloatingReminderDataByUser = async (
+  userId
+) => {
+  return RepaymentSchedule.find({
+    user: userId,
+    status: {
+      $nin: [
+        "paid",
+        "cancelled",
+      ],
+    },
+    amountOutstanding: {
+      $gt: 0,
+    },
+    installments: {
+      $elemMatch: {
+        status: {
+          $in: [
+            "pending",
+            "partially_paid",
+            "overdue",
+          ],
+        },
+        remainingAmount: {
+          $gt: 0,
+        },
+      },
+    },
+  })
+    .select(
+      "currency status installments._id installments.dueDate " +
+      "installments.totalAmount installments.paidAmount " +
+      "installments.remainingAmount installments.status"
+    )
+    .sort({
+      createdAt: -1,
+    })
+    .lean();
+};
+
 // =========================================================
 // FIND ALL - ADMIN
 // =========================================================
@@ -433,6 +473,7 @@ module.exports = {
   findByLoanApplication,
 
   findByUser,
+  findFloatingReminderDataByUser,
 
   findAll,
 
